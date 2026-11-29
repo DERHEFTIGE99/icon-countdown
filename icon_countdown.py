@@ -1,11 +1,12 @@
 """Event-Countdown fuer das Spiel-Icon (Farm Aura for Brainrot).
 
-Aktuelles Event: DUELS + ADMIN ABUSE, Start Sa 28.11.2026 15:00 deutsche Zeit (14:00 UTC).
+Aktuelles Event: ⚡ELECTRIC + ADMIN ABUSE, Start Sa 05.12.2026 15:00 deutsche Zeit (14:00 UTC).
+(Davor: Boss 25.11., Duels 28.11. - gleiche Countdown-Bilder, nur EVENT_START + Workflow-Zeiten aendern.)
 Berechnet aus der Uhrzeit, welches Countdown-Bild gerade dran ist, und setzt es per
 Open Cloud als Place-Icon, falls es nicht schon gesetzt ist.
 
 Ablauf (deutsche Zeit):
-  vor Fr 27.11. 15:00: normales Icon
+  vor Fr 04.12. 15:00: normales Icon
   volle Stunden: 24 HOURS ... 1 HOUR, dann Sa 14:30 30 MINUTES, 14:45 15 MINUTES,
   14:55 5 MINUTES, 15:00-17:00 NOW, danach wieder das normale Icon.
 """
@@ -20,7 +21,7 @@ import uuid
 from datetime import datetime, timezone
 
 PLACE_ID = "134522606448687"
-EVENT_START = datetime(2026, 11, 28, 14, 0, 0, tzinfo=timezone.utc)  # Sa 15:00 deutsche Zeit (Duels)
+EVENT_START = datetime(2026, 12, 5, 14, 0, 0, tzinfo=timezone.utc)  # Sa 05.12. 15:00 deutsche Zeit (Electric)
 NOW_DURATION = 2 * 3600          # "NOW" bleibt 2 Stunden
 MAX_HOURS = 24                   # Countdown beginnt 24 h vorher
 ORIGINAL_ICON = "72488952409095"  # normales Icon (base_icon.png, per API als Gruppen-Bild, OpenUse - Pflicht fuer Icons!)
@@ -146,6 +147,10 @@ def apply(dry: bool) -> str:
     want = ICONS[stage]
     if dry:
         print(f"[dry-run] Stufe {stage} -> assets/{want}")
+        return stage
+    if stage == "BEFORE":
+        # Countdown hat noch nicht begonnen: Icon NICHT anfassen (der User darf es bis dahin frei aendern)
+        print("Stufe BEFORE: Countdown beginnt erst", EVENT_START.strftime("%d.%m. %H:%M UTC"), "- 24 h vorher; Icon bleibt unberuehrt.")
         return stage
     have = current_icon()
     if have == want:
