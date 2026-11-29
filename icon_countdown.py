@@ -204,6 +204,12 @@ def run_loop(dry: bool) -> None:
             print("Icon nicht bestaetigt - neuer Versuch in 60 s", flush=True)
             nxt = min(nxt, now() + 60)
         if nxt - start > LOOP_SECONDS:
+            # naechster Wechsel liegt hinter diesem Lauf: bis zum Ende des Fensters schlafen, DANN neu starten
+            # (sonst startet er sich in der BEFORE-Phase sofort und endlos neu)
+            rest = start + LOOP_SECONDS - now()
+            if rest > 0:
+                print(f"Naechster Wechsel erst {datetime.fromtimestamp(nxt, timezone.utc):%d.%m. %H:%M} UTC - schlafe {int(rest)} s bis zum Neustart.", flush=True)
+                time.sleep(rest)
             print("Laufzeit fast um - starte neuen Lauf.")
             write_output("restart=true")
             return
