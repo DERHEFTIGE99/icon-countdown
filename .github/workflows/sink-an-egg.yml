@@ -1,0 +1,60 @@
+name: Sink an Egg Icon Countdown
+
+# Admin Abuse Di 29.12.2026 16:00 MEZ. Dauerlauf: setzt jeden Wechsel selbst und startet sich alle 5,5 h neu.
+# Kein Cron (lief in diesem Repo so gut wie nie). Start nur von Hand / per API.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "loop = Dauerlauf, check = nur Key pruefen, test = jedes Bild einmal echt setzen"
+        type: string
+        default: "loop"
+      dry_run:
+        description: "Nur anzeigen, nichts aendern"
+        type: boolean
+        default: false
+      loop_minutes:
+        type: string
+        default: "330"
+      restarts_left:
+        type: string
+        default: "20"
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:              # nie zwei Dauerlaeufe gleichzeitig; ein Neustart wartet, bis der alte Lauf zu Ende ist
+  group: sink-an-egg-${{ inputs.mode }}
+  cancel-in-progress: false
+
+jobs:
+  update-icon:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - name: Icon setzen
+        id: run
+        env:
+          ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
+          LOOP_MINUTES: ${{ inputs.loop_minutes }}
+          MODE: ${{ inputs.mode }}
+          DRY: ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: |
+          case "$MODE" in
+            check) python3 -u sink_icon_countdown.py --check ;;
+            test)  python3 -u sink_icon_countdown.py --test-icons ;;
+            *)     python3 -u sink_icon_countdown.py --loop $DRY ;;
+          esac
+      - name: Dauerlauf neu starten
+        if: steps.run.outputs.restart == 'true' && inputs.restarts_left != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LEFT: ${{ inputs.restarts_left }}
+        run: >
+          gh workflow run sink-an-egg.yml --repo "$GITHUB_REPOSITORY" --ref main
+          -f mode=loop
+          -f dry_run=${{ inputs.dry_run && 'true' || 'false' }}
+          -f loop_minutes=${{ inputs.loop_minutes }}
+          -f restarts_left=$((LEFT - 1))
