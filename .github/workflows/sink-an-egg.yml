@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "loop = Dauerlauf, check = nur Key pruefen, upload = Bilder in die Gruppe laden, test = jedes Bild einmal echt setzen"
+        description: "loop = Dauerlauf, check = nur Key pruefen, upload = Bilder in die Gruppe laden, test = 24H setzen und zurueck aufs Original"
         type: string
         default: "loop"
       dry_run:
