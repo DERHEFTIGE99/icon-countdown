@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "loop = Dauerlauf, check = nur Key pruefen, test = jedes Bild einmal echt setzen"
+        description: "loop = Dauerlauf, check = nur Key pruefen, upload = Bilder in die Gruppe laden, test = jedes Bild einmal echt setzen"
         type: string
         default: "loop"
       dry_run:
@@ -44,6 +44,7 @@ jobs:
         run: |
           case "$MODE" in
             check) python3 -u sink_icon_countdown.py --check ;;
+            upload) python3 -u sink_upload_icons.py ;;
             test)  python3 -u sink_icon_countdown.py --test-icons ;;
             *)     python3 -u sink_icon_countdown.py --loop $DRY ;;
           esac
