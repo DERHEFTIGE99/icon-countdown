@@ -247,7 +247,7 @@ def main() -> None:
         print("Aktuelles Icon:", current_icon())
         return
     if "--test-icons" in sys.argv:
-        test_icons([k for k in ICONS if k not in ("ORIGINAL", "BEFORE")])
+        test_icons(["24H"])  # nur die erste Stufe: falsche Zeiten (5 MINUTES, NOW) sollen nie live zu sehen sein
         return
     if "--table" in sys.argv:  # Kontrolle: alle Wechselzeiten ausgeben
         t = EVENT_START.timestamp() - (MAX_HOURS + 1) * 3600
